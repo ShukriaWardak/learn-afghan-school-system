@@ -35,13 +35,14 @@ function verifyCsrf(): void {
  $sent=(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'');
  if ($sent === '' || !hash_equals(csrfToken(),$sent)) respond(403,['error'=>'Invalid CSRF token']);
 }
-function authenticatedUser(PDO $pdo): array {
+function authenticatedUser(PDO $pdo, bool $allowTeacher = false): array {
  $uid=$_SESSION['user_id']??null;
  if (!is_int($uid) || $uid<1) respond(401,['error'=>'Authentication required']);
  $stmt=$pdo->prepare('SELECT id,username,display_name,role,zone_id,branch_id,department_id,active FROM users WHERE id=? LIMIT 1');
  $stmt->execute([$uid]);$user=$stmt->fetch();
  if (!$user || (int)$user['active']!==1) {$_SESSION=[];respond(401,['error'=>'Authentication required']);}
  if ($user['role'] !== ($_SESSION['role']??null)) {$_SESSION=[];respond(401,['error'=>'Session expired']);}
+ if ($user['role'] === 'teacher' && !$allowTeacher) respond(403,['error'=>'This module is unavailable for teacher accounts.']);
  return $user;
 }
 function publicUser(array $u): array {

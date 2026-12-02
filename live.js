@@ -32,6 +32,9 @@ const Live = {
   },
   showLogin() {
     if(typeof Classes!=="undefined")Classes.reset();if(typeof TaskLog!=="undefined")TaskLog.reset();Students.reset();Attendance.reset();PersonnelAttendance.reset();Reports.reset();Approvals.reset();
+    TeacherDashboard.reset();
+    document.querySelector("#teacherSetupForm")?.closest(".modal-overlay").remove();
+    document.documentElement.classList.remove("teacher-session");
     this.active=false;this.user=null;this.csrf=null;this.users=[];this.events=[];
     document.querySelector("#main").replaceChildren();
     this.showScreen(`<div class="login-shell">
@@ -94,7 +97,7 @@ const Live = {
         this.user=response.user;
         this.csrf=response.csrf_token;
         this.active=true;
-        await this.refresh();
+        if (this.user.role !== "teacher") await this.refresh();
         this.enter();
       } catch (error) {
         message.textContent=error.status===401?"Incorrect username or password.":error.message;
@@ -118,7 +121,7 @@ const Live = {
       this.user=data.user;
       this.csrf=data.csrf_token;
       this.active=true;
-      await this.refresh();
+      if (this.user.role !== "teacher") await this.refresh();
       this.enter();
     } catch(error) {
       this.showError(error.message||"Cannot connect to the backend");
@@ -154,7 +157,12 @@ const Live = {
     document.querySelector("footer").textContent="LEARN Afghan Central Database · Authenticated development environment · Production approval pending";
     const btn=document.querySelector("#logout");
     btn.hidden=false; btn.onclick=()=>this.logout();
-    current="overview";render();
+    current="overview";
+    document.documentElement.classList.toggle("teacher-session",this.user.role==="teacher");
+    if (TeacherDashboard.available()) {
+      TeacherDashboard.reset();
+      TeacherDashboard.load();
+    } else render();
   },
   async logout() {
     try {
@@ -179,11 +187,12 @@ const Live = {
   },
   usersView() {
     if (this.user.role!=="super_admin")return heading("Users & Permissions","Your role does not permit reading the user directory.")+'<div class="note">Access restricted.</div>';
-    const caption='<p class="muted">Read-only account directory · first 200 accounts. Passwords and password hashes are never returned.</p>';
+    const caption='<p class="muted">Account directory · first 200 accounts. Passwords and password hashes are never returned.</p>';
     if (this.pageLoading)return heading("Users & Permissions","Authorized server records")+panel("Accounts",'<div class="empty">Loading accounts…</div>');
     if (this.pageError)return heading("Users & Permissions","Authorized server records")+'<div class="note">'+escapeHtml(this.pageError)+'</div>';
     const rows=this.users.map(u=>'<tr><td>'+escapeHtml(u.display_name)+'</td><td>'+escapeHtml(u.username)+'</td><td>'+escapeHtml(u.role.replaceAll("_"," "))+'</td><td>'+escapeHtml(u.zone_name||"—")+'</td><td>'+escapeHtml(u.branch_name||"—")+'</td><td>'+escapeHtml(u.department_name||"—")+'</td><td>'+statusBadge(Number(u.active)===1?"Active":"Inactive")+'</td></tr>').join("");
-    return heading("Users & Permissions","Authorized server records")+panel("Account directory",caption+(rows?'<div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Zone</th><th>Branch</th><th>Department</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">No accounts are configured.</div>'));
+    return heading("Users & Permissions","Authorized server records",
+      '<button type="button" class="primary-btn" id="teacherSetup">Teacher accounts and assignments</button>')+panel("Account directory",caption+(rows?'<div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Zone</th><th>Branch</th><th>Department</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">No accounts are configured.</div>'));
   },
   auditView() {
     if (this.user.role!=="super_admin")return heading("Audit History","Your role does not permit reading the audit history.")+'<div class="note">Access restricted.</div>';
