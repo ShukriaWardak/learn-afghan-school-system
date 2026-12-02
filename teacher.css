@@ -1,0 +1,22 @@
+.teacher-dashboard {
+  max-width: 74rem;
+  margin-inline: auto;
+  text-align: start;
+}
+.teacher-dashboard h1 {
+  color: #142c55;
+}
+.teacher-dashboard :is(th, td) {
+  text-align: start;
+}
+.teacher-dashboard .toolbar label {
+  display: grid;
+  gap: .35rem;
+}
+.teacher-session #nav .nav-link {
+  text-align: start;
+  width: 100%;
+}
+.modal label[hidden] {
+  display: none;
+}
