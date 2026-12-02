@@ -72,7 +72,7 @@ function generic(id){const map={admins:["Branch administrators","Accounts for on
 function render(){
   navigation();
   if (TeacherDashboard.available()) {
-    $("#crumb").textContent="داشبورد استاد";
+    $("#crumb").textContent="Teacher Dashboard";
     $("#main").innerHTML=TeacherDashboard.view();
     TeacherDashboard.bind();
     return;

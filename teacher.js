@@ -7,7 +7,7 @@ const TeacherDashboard = {
   classId: "",
   date: "",
   page: "classes",
-  pages: {classes:"صنف‌های من", subjects:"مضمون‌های من", students:"شاگردان من", attendance:"حاضری"},
+  pages: {classes:"My Classes", subjects:"My Subjects", students:"My Students", attendance:"Attendance"},
 
   available() {
     return Live.active && Live.user?.role === "teacher";
@@ -41,7 +41,7 @@ const TeacherDashboard = {
     render();
   },
   navigation() {
-    $("#nav").innerHTML = '<div dir="rtl" lang="fa-AF">'+Object.entries(this.pages).map(([key,label])=>
+    $("#nav").innerHTML = '<div>'+Object.entries(this.pages).map(([key,label])=>
       '<button type="button" class="nav-link '+(this.page===key?"active":"")+'" data-teacher-page="'+key+'">'+label+'</button>'
     ).join("")+'</div>';
     document.querySelectorAll("[data-teacher-page]").forEach(button=>{
@@ -53,7 +53,7 @@ const TeacherDashboard = {
     });
   },
   className(row) {
-    return [row.academic_year, "صنف "+row.grade_level, "گروپ "+row.section].join(" · ");
+    return [row.academic_year, "Grade "+row.grade_level, "Section "+row.section].join(" · ");
   },
   table(headers, rows) {
     return '<div class="table-wrap"><table><thead><tr>'+headers.map(label=>'<th scope="col">'+label+'</th>').join("")
@@ -61,37 +61,37 @@ const TeacherDashboard = {
       +'</tbody></table></div>';
   },
   view() {
-    const title = '<h1>داشبورد استاد</h1>';
+    const title = '<h1>Teacher Dashboard</h1>';
     if (!this.data) {
-      const message = this.error ? '<p role="alert">'+escapeHtml(this.error)+'</p><button id="teacherRetry" class="ghost-btn">تلاش دوباره</button>'
-        : '<p role="status">در حال دریافت معلومات…</p>';
-      return '<div class="teacher-dashboard" dir="rtl" lang="fa-AF">'+title+message+'</div>';
+      const message = this.error ? '<p role="alert">'+escapeHtml(this.error)+'</p><button id="teacherRetry" class="ghost-btn">Try again</button>'
+        : '<p role="status">Loading teacher dashboard…</p>';
+      return '<div class="teacher-dashboard">'+title+message+'</div>';
     }
     const {teacher,assignments,students} = this.data;
     const classRows = [...new Map(assignments.map(row=>[String(row.class_id),row])).values()];
     const subtitles = '<p class="muted">'+escapeHtml([teacher.full_name,teacher.code,teacher.branch,teacher.zone].join(" · "))+'</p>';
-    let content = '<p>هنوز صنفی به حساب شما تخصیص داده نشده است.</p>';
+    let content = '<p>No classes have been assigned to your account yet.</p>';
     if (assignments.length && this.page === "classes") {
-      content = this.table(["سال تعلیمی","صنف","گروپ"],classRows.map(row=>[row.academic_year,row.grade_level,row.section]));
+      content = this.table(["Academic year","Grade","Section"],classRows.map(row=>[row.academic_year,row.grade_level,row.section]));
     }
     if (assignments.length && this.page === "subjects") {
-      content = this.table(["مضمون","صنف"],assignments.map(row=>[row.subject,this.className(row)]));
+      content = this.table(["Subject","Class"],assignments.map(row=>[row.subject,this.className(row)]));
     }
     if (assignments.length && ["students","attendance"].includes(this.page)) {
       const attendance = this.page === "attendance";
-      const statuses = {present:"حاضر", absent:"غایب", late:"ناوقت", excused:"رخصت"};
-      content = '<div class="toolbar"><label>صنف<select id="teacherClass" class="field">'
-        +'<option value="">انتخاب صنف</option>'+classRows.map(row=>'<option value="'+escapeHtml(row.class_id)+'" '
+      const statuses = {present:"Present", absent:"Absent", late:"Late", excused:"Excused"};
+      content = '<div class="toolbar"><label>Class<select id="teacherClass" class="field">'
+        +'<option value="">Select a class</option>'+classRows.map(row=>'<option value="'+escapeHtml(row.class_id)+'" '
           +(String(row.class_id)===this.classId?"selected":"")+'>'+escapeHtml(this.className(row))+'</option>').join("")
-        +'</select></label>'+(attendance?'<label>تاریخ<input id="teacherDate" class="field" type="date" value="'+escapeHtml(this.date)+'" required></label>':"")
+        +'</select></label>'+(attendance?'<label>Date<input id="teacherDate" class="field" type="date" value="'+escapeHtml(this.date)+'" required></label>':"")
         +'</div>';
       if (this.classId) {
-        content += students.length ? this.table(attendance ? ["کُد شاگرد","نام شاگرد","وضعیت حاضری"] : ["کُد شاگرد","نام شاگرد"],
-          students.map(row=>attendance?[row.student_code,row.full_name,statuses[row.attendance]??"ثبت نشده"]:[row.student_code,row.full_name]))
-          : '<p>برای این صنف شاگرد فعال ثبت نشده است.</p>';
+        content += students.length ? this.table(attendance ? ["Student code","Student name","Attendance status"] : ["Student code","Student name"],
+          students.map(row=>attendance?[row.student_code,row.full_name,statuses[row.attendance]??"Not recorded"]:[row.student_code,row.full_name]))
+          : '<p>No active students are enrolled in this class.</p>';
       }
     }
-    return '<div class="teacher-dashboard" dir="rtl" lang="fa-AF">'+title+subtitles+panel(this.pages[this.page],content)+'</div>';
+    return '<div class="teacher-dashboard">'+title+subtitles+panel(this.pages[this.page],content)+'</div>';
   },
   bind() {
     const retry = $("#teacherRetry");
