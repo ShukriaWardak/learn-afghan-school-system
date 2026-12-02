@@ -105,6 +105,12 @@ $tables = [
     'class_register'=>['009_class_register.sql', ['id','branch_id','academic_year','grade_level','section','active','version']],
     'task_log'=>['007_task_log.sql', ['id','owner_user_id','task_date','title','description','due_date','status','progress_notes','version','created_at','updated_at']],
     'personnel_attendance'=>['006_personnel_attendance.sql', ['id', 'personnel_id', 'attendance_date', 'status', 'version', 'recorded_by', 'created_at', 'updated_at']],
+    'finance_entries'=>['007_finance.sql', ['id', 'entry_date', 'entry_type', 'category', 'amount', 'currency', 'branch_id', 'counterparty', 'payment_method', 'receipt_reference', 'description', 'notes', 'version', 'created_by', 'updated_by', 'request_key', 'request_hash', 'created_at', 'updated_at']],
+];
+$tables += [
+    'teacher_accounts'=>['010_teacher_dashboard.sql', ['user_id','personnel_id']],
+    'teacher_assignments'=>['010_teacher_dashboard.sql', ['id','personnel_id','class_id','subject']],
+    'class_enrollments'=>['010_teacher_dashboard.sql', ['class_id','student_id']],
 ];
 $usersReady = false;
 foreach ($tables as $name => [$migration, $required]) {

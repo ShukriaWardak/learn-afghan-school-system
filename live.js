@@ -31,7 +31,7 @@ const Live = {
     document.querySelector("#retryServer").onclick=()=>this.init();
   },
   showLogin() {
-    if(typeof Classes!=="undefined")Classes.reset();if(typeof TaskLog!=="undefined")TaskLog.reset();Students.reset();Attendance.reset();PersonnelAttendance.reset();Reports.reset();Approvals.reset();
+    if(typeof Classes!=="undefined")Classes.reset();if(typeof TaskLog!=="undefined")TaskLog.reset();Students.reset();Attendance.reset();PersonnelAttendance.reset();Reports.reset();Approvals.reset();Finance.reset();
     TeacherDashboard.reset();
     document.querySelector("#teacherSetupForm")?.closest(".modal-overlay").remove();
     document.documentElement.classList.remove("teacher-session");
@@ -144,7 +144,7 @@ const Live = {
     state.activity=[];
   },
   enter() {
-    if(typeof Classes!=="undefined")Classes.reset();if(typeof TaskLog!=="undefined")TaskLog.reset();Students.reset();Attendance.reset();PersonnelAttendance.reset();Reports.reset();Approvals.reset();
+    if(typeof Classes!=="undefined")Classes.reset();if(typeof TaskLog!=="undefined")TaskLog.reset();Students.reset();Attendance.reset();PersonnelAttendance.reset();Reports.reset();Approvals.reset();Finance.reset();
     document.querySelector("#authScreen")?.remove();
     document.documentElement.classList.remove("app-loading","auth-required");
     const display=this.user.display_name||this.user.username;
@@ -157,12 +157,15 @@ const Live = {
     document.querySelector("footer").textContent="LEARN Afghan Central Database · Authenticated development environment · Production approval pending";
     const btn=document.querySelector("#logout");
     btn.hidden=false; btn.onclick=()=>this.logout();
-    current="overview";
+    current=Finance.member()?"finance":"overview";
     document.documentElement.classList.toggle("teacher-session",this.user.role==="teacher");
     if (TeacherDashboard.available()) {
       TeacherDashboard.reset();
       TeacherDashboard.load();
-    } else render();
+    } else {
+      render();
+      if(current==="finance")Finance.load();
+    }
   },
   async logout() {
     try {
